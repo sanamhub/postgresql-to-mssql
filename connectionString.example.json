@@ -1,0 +1,4 @@
+{
+  "SqlServerConnectionString": "Server=<server>;Database=<database>;User Id=<user>;Password=<password>;Encrypt=True;",
+  "PostgreSqlConnectionString": "Host=<host>;Port=5432;Database=<database>;Username=<user>;Password=<password>;"
+}
