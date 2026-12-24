@@ -9,12 +9,6 @@ namespace PostgresqlToMssql.Migration;
 /// <summary>Copies every selected table. A failed table is recorded and the rest carry on.</summary>
 internal sealed class Migrator(MigrationOptions options, Action<string> log)
 {
-    static Migrator()
-    {
-        // Without this, -infinity and infinity become 0001-01-01 and 9999-12-31.
-        AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
-    }
-
     public async Task<MigrationResult> RunAsync(CancellationToken cancellationToken)
     {
         await using var source = NpgsqlDataSource.Create(options.PostgreSqlConnectionString);

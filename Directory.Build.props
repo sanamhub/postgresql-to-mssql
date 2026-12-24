@@ -16,5 +16,10 @@
     <NuGetAuditLevel>low</NuGetAuditLevel>
     <WarningsNotAsErrors>NU1901;NU1902</WarningsNotAsErrors>
   </PropertyGroup>
+  <!-- Without this Npgsql turns -infinity and infinity into 0001-01-01 and 9999-12-31. It goes into
+       runtimeconfig.json so that it is set before anything loads Npgsql, in the tool and its tests. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="Npgsql.DisableDateTimeInfinityConversions" Value="true" />
+  </ItemGroup>
 
 </Project>

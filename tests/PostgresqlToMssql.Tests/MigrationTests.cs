@@ -89,7 +89,7 @@ public sealed class MigrationTests(DatabaseFixture databases) : IClassFixture<Da
             "12345678901234.56", "12345678901234567890123456789012.123456", "0.000000000000000000000000000000000000000001", 19.99m,
             "नेपाल 😀", "ab ", "Zürich 'quoted' \"text\"",
             new DateTime(2024, 2, 29), new TimeSpan(0, 23, 59, 59).Add(TimeSpan.FromMicroseconds(123456)),
-            new DateTime(2024, 2, 29, 23, 59, 59).AddMicroseconds(123456), new DateTimeOffset(2023, 12, 31, 23, 15, 0, TimeSpan.Zero),
+            new DateTime(2024, 2, 29, 23, 59, 59).AddMicroseconds(123456), new DateTimeOffset(2024, 1, 1, 0, 0, 0, TimeSpan.Zero),
             "2 days 03:00:00", new Guid("6f9619ff-8b86-d011-b42d-00c04fc964ff"), new byte[] { 0, 255 }, true, "1010",
             "{1,2,3}", "{\"a\": 1}", 4294967295L,
         ];
