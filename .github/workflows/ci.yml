@@ -1,0 +1,77 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  # Makes the integration tests fail, not skip, when the databases cannot start.
+  CI: 'true'
+
+jobs:
+  build-test:
+    name: build+test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: restore
+        run: dotnet restore
+
+      # TreatWarningsAsErrors makes this the lint gate too.
+      - name: build
+        run: dotnet build -c Release --no-restore
+
+      - name: test
+        run: >
+          dotnet test -c Release --no-build
+          --output Detailed
+          --report-trx --results-directory TestResults
+          --coverage --coverage-output-format cobertura
+
+      # Shown, not enforced: 80 percent is a target.
+      - name: coverage summary
+        shell: bash
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("TestResults/*.cobertura.xml"):
+              for pkg in ET.parse(path).getroot().iter("package"):
+                  print(f"{pkg.get('name')}: {float(pkg.get('line-rate')):.1%} line coverage\n")
+          EOF
+          cat "$GITHUB_STEP_SUMMARY"
+
+      - name: upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: TestResults
+          retention-days: 7
+
+  deps:
+    name: dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high

@@ -1,12 +1,9 @@
 # Security Policy
 
-## Supported Versions
+Fixes go to the latest version only.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
-| 0.0.x   | :x:                |
+Report a vulnerability privately through
+[GitHub security advisories](https://github.com/sanamhub/postgresql-to-mssql/security/advisories/new).
+If that is not available, open an issue asking for a private contact, without any detail.
 
-## Reporting a Vulnerability
-
-Please file an issue if not exists.
+Never put connection strings, passwords or real data in an issue.
