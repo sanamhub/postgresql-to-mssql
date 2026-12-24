@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Microsoft.Data.SqlClient;
 using Npgsql;
+using PostgresqlToMssql.Cli;
 using PostgresqlToMssql.Configuration;
 using PostgresqlToMssql.Migration;
 
@@ -160,6 +162,32 @@ public sealed class MigrationTests(DatabaseFixture databases) : IClassFixture<Da
         var again = await MigrateAsync("bad", o => o with { Filter = new TableFilter(["bad.c_good"], []) });
         Assert.Single(again.Failures);
         Assert.Single(await QueryAsync("SELECT * FROM bad_new.c_good"));
+    }
+
+    [Fact]
+    public async Task Cli_ExitCode_ReportsWhetherEveryTableWasCopied()
+    {
+        await SeedAsync("""
+            CREATE SCHEMA cli;
+            CREATE TABLE cli.t (n int);
+            """);
+        var config = Path.GetTempFileName();
+        await File.WriteAllTextAsync(
+            config,
+            JsonSerializer.Serialize(new { PostgreSqlConnectionString = databases.PostgreSql, SqlServerConnectionString = databases.SqlServer }),
+            Cancellation);
+        string[] args = ["--config", config, "--include", "cli.*"];
+
+        try
+        {
+            Assert.Equal(0, await CliApp.Create().RunAsync(args, Cancellation));
+            // The table exists now, so the second run fails it.
+            Assert.Equal(1, await CliApp.Create().RunAsync(args, Cancellation));
+        }
+        finally
+        {
+            File.Delete(config);
+        }
     }
 
     [Fact]

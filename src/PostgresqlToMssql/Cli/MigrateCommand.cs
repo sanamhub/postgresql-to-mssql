@@ -9,7 +9,7 @@ namespace PostgresqlToMssql.Cli;
 internal sealed class MigrateCommand : AsyncCommand<MigrateSettings>
 {
     private const int TableFailed = 1;
-    private const int CouldNotRun = 2;
+    internal const int CouldNotRun = 2;
 
     public override async Task<int> ExecuteAsync(CommandContext context, MigrateSettings settings, CancellationToken cancellationToken)
     {
