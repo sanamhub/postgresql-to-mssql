@@ -8,7 +8,7 @@
   <ItemGroup Label="Tool">
     <!-- 6.1 is the long-term support line, supported until August 2028. -->
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="6.1.8" />
-    <PackageVersion Include="Npgsql" Version="10.0.4" />
+    <PackageVersion Include="Npgsql" Version="11.0.0" />
     <PackageVersion Include="Spectre.Console" Version="0.57.2" />
     <PackageVersion Include="Spectre.Console.Cli" Version="0.57.2" />
   </ItemGroup>
